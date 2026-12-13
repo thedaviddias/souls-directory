@@ -56,6 +56,7 @@ export default async function SoulsPage({ searchParams }: PageProps) {
     getCategoriesList(),
     getSoulsList({
       categorySlug,
+      query: params.q,
       sort,
       featured: featured || undefined,
       limit: 24,

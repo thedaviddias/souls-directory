@@ -35,14 +35,15 @@ import { api } from '@/lib/convex-api'
 export function useAuthStatus() {
   // Get user profile from our database
   // Returns: undefined (loading), null (not auth), or user object (authenticated)
-  const me = useQuery(api.users.me)
+  const snapshot = process.env.NEXT_PUBLIC_CATALOGUE_SNAPSHOT === '1'
+  const me = useQuery(api.users.me, snapshot ? 'skip' : {})
   const { signIn, signOut } = useAuthActions()
 
   return {
     /** Current user object or null */
     me: me ?? null,
     /** True while auth state is loading */
-    isLoading: me === undefined,
+    isLoading: !snapshot && me === undefined,
     /** True if user is authenticated (has a user record) */
     isAuthenticated: me !== undefined && me !== null,
     /** Function to sign in with a provider (e.g., 'github') */

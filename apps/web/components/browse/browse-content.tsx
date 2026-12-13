@@ -106,13 +106,23 @@ export function BrowseContent({
     if (!hasMore || isLoadingMore) return
     setIsLoadingMore(true)
     try {
-      const result = await convex.query(api.souls.list, {
-        categorySlug,
+      const params = new URLSearchParams({
         sort: sortBy,
-        featured: filters.featured || undefined,
-        limit: PAGE_SIZE,
-        cursor,
+        ...(query ? { q: query } : {}),
+        featured: String(filters.featured),
+        ...(categorySlug ? { category: categorySlug } : {}),
+        ...(cursor ? { cursor } : {}),
       })
+      const result =
+        process.env.NEXT_PUBLIC_CATALOGUE_SNAPSHOT === '1'
+          ? await fetch(`/api/souls/catalogue?${params}`).then((response) => response.json())
+          : await convex.query(api.souls.list, {
+              categorySlug,
+              sort: sortBy,
+              featured: filters.featured || undefined,
+              limit: PAGE_SIZE,
+              cursor,
+            })
       if (result?.items) {
         const newSouls: Soul[] = result.items.map(
           // biome-ignore lint/suspicious/noExplicitAny: Convex untyped data
@@ -150,11 +160,11 @@ export function BrowseContent({
     } finally {
       setIsLoadingMore(false)
     }
-  }, [hasMore, isLoadingMore, convex, categorySlug, sortBy, filters.featured, cursor])
+  }, [hasMore, isLoadingMore, convex, categorySlug, sortBy, filters.featured, cursor, query])
 
   // Client-side text search on accumulated souls
   const filteredSouls = useMemo(() => {
-    if (!query) return souls
+    if (!query || process.env.NEXT_PUBLIC_CATALOGUE_SNAPSHOT === '1') return souls
 
     const lowerQuery = query.toLowerCase()
     return souls.filter(

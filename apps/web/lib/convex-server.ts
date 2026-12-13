@@ -13,11 +13,20 @@
  * revalidation times. This reduces database load and improves TTFB.
  */
 
-import { fetchQuery } from 'convex/nextjs'
+import { fetchQuery as fetchConvexQuery } from 'convex/nextjs'
+import { getFunctionName } from 'convex/server'
 import { unstable_cache } from 'next/cache'
 import type { Id } from '@/convex/_generated/dataModel'
+import { querySnapshot } from '@/lib/catalogue-snapshot'
 import { api } from '@/lib/convex-api'
 import { logger } from '@/lib/logger'
+
+const fetchQuery = (async (reference, ...args) => {
+  if (process.env.NEXT_PUBLIC_CATALOGUE_SNAPSHOT === '1') {
+    return querySnapshot(getFunctionName(reference), args[0] ?? {})
+  }
+  return fetchConvexQuery(reference, ...args)
+}) as typeof fetchConvexQuery
 
 // Re-export for convenience
 export { api, fetchQuery }
@@ -143,6 +152,7 @@ export const getFeaturedSouls = unstable_cache(
 export async function getSoulsList(params: {
   categorySlug?: string
   tagSlug?: string
+  query?: string
   featured?: boolean
   sort?: 'recent' | 'published' | 'popular' | 'trending' | 'stars'
   limit?: number
@@ -153,6 +163,7 @@ export async function getSoulsList(params: {
       fetchQuery(api.souls.list, {
         categorySlug: params.categorySlug,
         tagSlug: params.tagSlug,
+        ...(process.env.NEXT_PUBLIC_CATALOGUE_SNAPSHOT === '1' ? { query: params.query } : {}),
         featured: params.featured,
         sort: params.sort ?? 'recent',
         limit: params.limit ?? 24,

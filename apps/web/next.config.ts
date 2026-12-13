@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs'
 import { withSentryConfig } from '@sentry/nextjs'
 import createWithVercelToolbar from '@vercel/toolbar/plugins/next'
 import type { NextConfig } from 'next'
@@ -55,8 +56,17 @@ const cspDirectives = [
   "worker-src 'self' blob:",
 ]
 
+const snapshotPath = 'data/catalogue.json.gz'
+if (process.env.NODE_ENV === 'production' && !existsSync(snapshotPath)) {
+  throw new Error(`Missing the public catalogue snapshot at ${snapshotPath}`)
+}
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  env: {
+    NEXT_PUBLIC_CATALOGUE_SNAPSHOT: existsSync(snapshotPath) ? '1' : '0',
+  },
+  outputFileTracingIncludes: { '/*': ['./data/catalogue.json.gz'] },
   typedRoutes: true,
   images: {
     remotePatterns: [

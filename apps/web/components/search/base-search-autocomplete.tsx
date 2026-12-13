@@ -4,7 +4,7 @@ import { useQuery } from 'convex/react'
 import { Search, X } from 'lucide-react'
 import type { Route } from 'next'
 import { useRouter } from 'next/navigation'
-import { useCallback, useEffect, useMemo, useReducer, useRef } from 'react'
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { api } from '@/lib/convex-api'
 import { soulPathFrom } from '@/lib/routes'
@@ -169,10 +169,34 @@ export function BaseSearchAutocomplete({
     }
   }, [])
 
-  const results = useQuery(
+  const snapshot = process.env.NEXT_PUBLIC_CATALOGUE_SNAPSHOT === '1'
+  const liveResults = useQuery(
     api.search.searchAutocomplete,
-    debouncedQuery.length >= 2 ? { query: debouncedQuery } : 'skip'
+    !snapshot && debouncedQuery.length >= 2 ? { query: debouncedQuery } : 'skip'
   )
+  const [snapshotResults, setSnapshotResults] = useState<{
+    query: string
+    results: typeof liveResults
+  }>()
+  useEffect(() => {
+    if (!snapshot || debouncedQuery.length < 2) return
+    const controller = new AbortController()
+    const params = new URLSearchParams({ autocomplete: debouncedQuery })
+    fetch(`/api/souls/catalogue?${params}`, { signal: controller.signal })
+      .then((response) => (response.ok ? response.json() : { souls: [], categories: [] }))
+      .then((results) => setSnapshotResults({ query: debouncedQuery, results }))
+      .catch(() => {
+        if (!controller.signal.aborted) {
+          setSnapshotResults({ query: debouncedQuery, results: { souls: [], categories: [] } })
+        }
+      })
+    return () => controller.abort()
+  }, [snapshot, debouncedQuery])
+  const results = snapshot
+    ? snapshotResults?.query === debouncedQuery
+      ? snapshotResults.results
+      : undefined
+    : liveResults
 
   const navigationItems = useMemo<NavigationItem[]>(() => {
     const items: NavigationItem[] = []

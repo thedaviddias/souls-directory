@@ -7,10 +7,9 @@
  * Rate limited to 5 req/min per IP (stricter than soul fetch).
  */
 
-import { fetchQuery } from 'convex/nextjs'
 import { headers } from 'next/headers'
 import { NextResponse } from 'next/server'
-import { api } from '@/lib/convex-api'
+import { api, fetchQuery } from '@/lib/convex-server'
 import { checkRateLimitSearch } from '@/lib/rate-limit'
 import { SITE_CONFIG } from '@/lib/seo'
 

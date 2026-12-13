@@ -139,8 +139,8 @@ export function SoulDetailContent({ data }: SoulDetailContentProps) {
   const isOwner = isAuthenticated && me?._id === owner?.id
 
   // Fetch user-specific data (star/upvote status) - only on client
-  const isStarred = useQuery(api.souls.isStarred, { soulId })
-  const isUpvoted = useQuery(api.soulActions.isUpvoted, { soulId })
+  const isStarred = useQuery(api.souls.isStarred, isAuthenticated ? { soulId } : 'skip')
+  const isUpvoted = useQuery(api.soulActions.isUpvoted, isAuthenticated ? { soulId } : 'skip')
 
   // Mutations
   const toggleStar = useMutation(api.souls.toggleStar)
@@ -173,7 +173,8 @@ export function SoulDetailContent({ data }: SoulDetailContentProps) {
     if (!content) return
     try {
       // Track download (Convex + Plausible)
-      await trackDownload({ handle: getSoulHandle(soul, owner), slug: soul.slug })
+      if (process.env.NEXT_PUBLIC_CATALOGUE_SNAPSHOT !== '1')
+        await trackDownload({ handle: getSoulHandle(soul, owner), slug: soul.slug })
       analytics.track('soul_download', { slug: soul.slug })
 
       // Create and download file

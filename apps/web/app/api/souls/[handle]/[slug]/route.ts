@@ -10,10 +10,9 @@
  * - Returns 404 for unknown souls
  */
 
-import { fetchQuery } from 'convex/nextjs'
 import { headers } from 'next/headers'
 import { NextResponse } from 'next/server'
-import { api } from '@/lib/convex-api'
+import { api, fetchQuery } from '@/lib/convex-server'
 import { checkRateLimit } from '@/lib/rate-limit'
 
 export async function GET(

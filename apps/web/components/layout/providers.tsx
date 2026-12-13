@@ -65,9 +65,13 @@ export function Providers({ children }: ProvidersProps) {
 
   return (
     <ConvexAuthProvider client={convex} shouldHandleCode={shouldHandleCode}>
-      <DesktopAuthRelay />
-      <UserBootstrap />
-      <OpenPanelIdentify />
+      {process.env.NEXT_PUBLIC_CATALOGUE_SNAPSHOT !== '1' && (
+        <>
+          <DesktopAuthRelay />
+          <UserBootstrap />
+          <OpenPanelIdentify />
+        </>
+      )}
       {content}
     </ConvexAuthProvider>
   )
