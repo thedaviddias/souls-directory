@@ -1,4 +1,5 @@
 import { type NextRequest, NextResponse } from 'next/server'
+import { catalogueReadOnly, pausedFeatureForPath } from '@/lib/paused-features'
 import { profilePath } from '@/lib/routes'
 
 /**
@@ -10,6 +11,14 @@ import { profilePath } from '@/lib/routes'
  */
 export function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname
+  const pausedFeature = catalogueReadOnly ? pausedFeatureForPath(pathname) : null
+  if (pausedFeature) {
+    const destination = request.nextUrl.clone()
+    destination.pathname = '/feature-paused'
+    destination.search = ''
+    destination.searchParams.set('feature', pausedFeature)
+    return NextResponse.rewrite(destination, { headers: { 'X-Robots-Tag': 'noindex' } })
+  }
   // Match /souls/:handle only (exactly two segments) — not /souls/:handle/:slug
   const match = pathname.match(/^\/souls\/([^/]+)\/?$/)
   if (match) {

@@ -10,6 +10,7 @@
 import type { MetadataRoute } from 'next'
 import { getAllSoulsForSitemap, getAllUsersForSitemap } from '@/lib/convex-server'
 import { getAllGuides } from '@/lib/guides'
+import { catalogueReadOnly } from '@/lib/paused-features'
 import { profilePath } from '@/lib/routes'
 import { SITE_CONFIG } from '@/lib/seo'
 
@@ -58,12 +59,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'weekly',
       priority: 0.6,
     },
-    {
-      url: `${baseUrl}/collections`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly',
-      priority: 0.7,
-    },
+    ...(!catalogueReadOnly
+      ? [
+          {
+            url: `${baseUrl}/collections`,
+            lastModified: new Date(),
+            changeFrequency: 'weekly' as const,
+            priority: 0.7,
+          },
+        ]
+      : []),
     {
       url: `${baseUrl}/getting-started`,
       lastModified: new Date(),

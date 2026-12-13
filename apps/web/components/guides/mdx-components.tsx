@@ -7,6 +7,7 @@
 
 import Link from 'next/link'
 import type { ComponentType, ReactNode } from 'react'
+import { catalogueReadOnly, pausedFeatureForPath } from '@/lib/paused-features'
 import { collectionPath, guidePath, profilePath, ROUTES, soulPath } from '@/lib/routes'
 import { slugify } from '@/lib/slugify'
 
@@ -93,6 +94,9 @@ export const mdxGuideComponents: MDXGuideComponents = {
     )
   },
   a: ({ href, children, ...props }: { href?: string; children?: ReactNode }) => {
+    if (catalogueReadOnly && href && pausedFeatureForPath(href.split(/[?#]/)[0])) {
+      return <span>{children}</span>
+    }
     const route = href ? internalHrefToRoute(href) : null
     if (route) {
       return (

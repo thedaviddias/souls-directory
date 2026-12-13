@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { Breadcrumb } from '@/components/layout/breadcrumb'
 import { PageContainer } from '@/components/layout/page-container'
 import { BreadcrumbSchema } from '@/components/seo/json-ld'
+import { catalogueReadOnly } from '@/lib/paused-features'
 import { ROUTES } from '@/lib/routes'
 import { createMetadata } from '@/lib/seo'
 
@@ -128,14 +129,16 @@ export default function AboutPage() {
                 >
                   GitHub
                 </a>
-                ; code contributions (bugs, features, docs) go through pull requests there. Soul
-                submissions stay on the website via the upload flow.
+                ; code contributions (bugs, features, docs) go through pull requests there.{' '}
+                {!catalogueReadOnly && 'Soul submissions stay on the website via the upload flow.'}
               </p>
             </section>
 
             {/* CTA */}
             <section className="text-center py-12 border-t border-border">
-              <h2 className="text-lg font-medium text-text mb-3">Browse or submit</h2>
+              <h2 className="text-lg font-medium text-text mb-3">
+                {catalogueReadOnly ? 'Explore the directory' : 'Browse or submit'}
+              </h2>
               <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
                 <Link
                   href={ROUTES.souls}
@@ -143,12 +146,14 @@ export default function AboutPage() {
                 >
                   Browse Souls
                 </Link>
-                <Link
-                  href={ROUTES.upload}
-                  className="px-4 py-2 rounded-md text-sm text-text-secondary hover:text-text transition-colors"
-                >
-                  Submit Your Soul
-                </Link>
+                {!catalogueReadOnly && (
+                  <Link
+                    href={ROUTES.upload}
+                    className="px-4 py-2 rounded-md text-sm text-text-secondary hover:text-text transition-colors"
+                  >
+                    Submit Your Soul
+                  </Link>
+                )}
               </div>
             </section>
           </article>

@@ -14,6 +14,7 @@ import type { Route } from 'next'
 import Link from 'next/link'
 import { useCollectionsEnabled } from '@/components/flags-provider'
 import { PageContainer } from '@/components/layout/page-container'
+import { catalogueReadOnly, pausedFeatureForPath } from '@/lib/paused-features'
 import { EXTERNAL_LINKS, ROUTES, soulsByCategoryPath } from '@/lib/routes'
 
 type FooterLink =
@@ -106,28 +107,33 @@ export function Footer() {
                 {section.title}
               </h3>
               <ul className="space-y-2">
-                {section.links.map((link) => (
-                  <li key={link.href}>
-                    {link.external ? (
-                      <a
-                        href={link.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-sm text-text-secondary hover:text-text transition-colors inline-flex items-center gap-1"
-                      >
-                        {link.label}
-                        <ExternalLink className="w-3 h-3 opacity-50" />
-                      </a>
-                    ) : (
-                      <Link
-                        href={link.href}
-                        className="text-sm text-text-secondary hover:text-text transition-colors"
-                      >
-                        {link.label}
-                      </Link>
-                    )}
-                  </li>
-                ))}
+                {section.links
+                  .filter(
+                    (link) =>
+                      !catalogueReadOnly || link.external || !pausedFeatureForPath(link.href)
+                  )
+                  .map((link) => (
+                    <li key={link.href}>
+                      {link.external ? (
+                        <a
+                          href={link.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-sm text-text-secondary hover:text-text transition-colors inline-flex items-center gap-1"
+                        >
+                          {link.label}
+                          <ExternalLink className="w-3 h-3 opacity-50" />
+                        </a>
+                      ) : (
+                        <Link
+                          href={link.href}
+                          className="text-sm text-text-secondary hover:text-text transition-colors"
+                        >
+                          {link.label}
+                        </Link>
+                      )}
+                    </li>
+                  ))}
               </ul>
             </div>
           ))}

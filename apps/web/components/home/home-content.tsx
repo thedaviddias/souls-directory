@@ -17,6 +17,7 @@ import { SoulCard } from '@/components/souls/soul-card'
 import { SoulCardGrid } from '@/components/souls/soul-card-grid'
 import { Button } from '@/components/ui/button'
 import { faqItems } from '@/lib/faq-data'
+import { catalogueReadOnly } from '@/lib/paused-features'
 import { ROUTES, soulsByCategoryPath, soulsFeaturedPath, soulsSortPath } from '@/lib/routes'
 import type { Category, Soul } from '@/types'
 
@@ -54,20 +55,27 @@ export function HomeContent({
             >
               OpenClaw
             </a>{' '}
-            agents. Browse, use, or publish your own—free and open source.
+            agents.{' '}
+            {catalogueReadOnly
+              ? 'Browse and download templates for free.'
+              : 'Browse, use, or publish your own—free and open source.'}
           </p>
 
           {/* Primary CTAs */}
           <div className="flex flex-wrap justify-center items-center gap-3 mb-6">
-            <Button asChild variant="primary">
-              <Link href={ROUTES.upload}>Publish your soul</Link>
-            </Button>
-            <Button asChild variant="secondary">
+            {!catalogueReadOnly && (
+              <Button asChild variant="primary">
+                <Link href={ROUTES.upload}>Publish your soul</Link>
+              </Button>
+            )}
+            <Button asChild variant={catalogueReadOnly ? 'primary' : 'secondary'}>
               <Link href={ROUTES.souls}>Browse Souls</Link>
             </Button>
-            <Button asChild variant="secondary">
-              <Link href={ROUTES.create}>Create your own</Link>
-            </Button>
+            {!catalogueReadOnly && (
+              <Button asChild variant="secondary">
+                <Link href={ROUTES.create}>Create your own</Link>
+              </Button>
+            )}
           </div>
 
           <div className="mb-6 flex justify-center">
@@ -151,11 +159,17 @@ export function HomeContent({
                 <h3 className="text-sm font-medium text-text mb-1">Use in your agent</h3>
                 <p className="text-xs text-text-secondary leading-relaxed">
                   Paste into your OpenClaw agent&apos;s SOUL.md file or point your tooling at the
-                  raw endpoint. You can also{' '}
-                  <Link href={ROUTES.upload} className="text-text hover:underline">
-                    publish your own
-                  </Link>
-                  .
+                  raw endpoint.
+                  {!catalogueReadOnly && (
+                    <>
+                      {' '}
+                      You can also{' '}
+                      <Link href={ROUTES.upload} className="text-text hover:underline">
+                        publish your own
+                      </Link>
+                      .
+                    </>
+                  )}
                 </p>
               </div>
             </li>

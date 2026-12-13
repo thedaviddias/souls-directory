@@ -45,6 +45,7 @@ import { useAnalytics } from '@/hooks/use-analytics'
 import { useAuthStatus } from '@/hooks/use-auth-status'
 import { api } from '@/lib/convex-api'
 import { logger } from '@/lib/logger'
+import { catalogueReadOnly } from '@/lib/paused-features'
 import {
   getSoulHandle,
   profilePath,
@@ -320,47 +321,51 @@ export function SoulDetailContent({ data }: SoulDetailContentProps) {
                 <span className="hidden sm:inline">Download</span>
               </Button>
 
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                onClick={handleUpvote}
-                className={cn(
-                  isUpvoted &&
-                    'border-emerald-500/50 text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20'
-                )}
-                title={
-                  isAuthenticated
-                    ? isUpvoted
-                      ? 'Remove upvote'
-                      : 'Upvote this soul'
-                    : 'Sign in to upvote'
-                }
-              >
-                <ArrowUp className={`w-3.5 h-3.5 ${isUpvoted ? 'stroke-[2.5]' : ''}`} />
-                <span className="hidden sm:inline">{isUpvoted ? 'Upvoted' : 'Upvote'}</span>
-              </Button>
+              {!catalogueReadOnly && (
+                <>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    onClick={handleUpvote}
+                    className={cn(
+                      isUpvoted &&
+                        'border-emerald-500/50 text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20'
+                    )}
+                    title={
+                      isAuthenticated
+                        ? isUpvoted
+                          ? 'Remove upvote'
+                          : 'Upvote this soul'
+                        : 'Sign in to upvote'
+                    }
+                  >
+                    <ArrowUp className={`w-3.5 h-3.5 ${isUpvoted ? 'stroke-[2.5]' : ''}`} />
+                    <span className="hidden sm:inline">{isUpvoted ? 'Upvoted' : 'Upvote'}</span>
+                  </Button>
 
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                onClick={handleStar}
-                className={cn(
-                  isStarred &&
-                    'border-amber-500/50 text-amber-400 bg-amber-500/10 hover:bg-amber-500/20'
-                )}
-                title={
-                  isAuthenticated
-                    ? isStarred
-                      ? 'Remove from favorites'
-                      : 'Add to favorites'
-                    : 'Sign in to save favorites'
-                }
-              >
-                <Star className={`w-3.5 h-3.5 ${isStarred ? 'fill-amber-400' : ''}`} />
-                <span className="hidden sm:inline">{isStarred ? 'Saved' : 'Save'}</span>
-              </Button>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    onClick={handleStar}
+                    className={cn(
+                      isStarred &&
+                        'border-amber-500/50 text-amber-400 bg-amber-500/10 hover:bg-amber-500/20'
+                    )}
+                    title={
+                      isAuthenticated
+                        ? isStarred
+                          ? 'Remove from favorites'
+                          : 'Add to favorites'
+                        : 'Sign in to save favorites'
+                    }
+                  >
+                    <Star className={`w-3.5 h-3.5 ${isStarred ? 'fill-amber-400' : ''}`} />
+                    <span className="hidden sm:inline">{isStarred ? 'Saved' : 'Save'}</span>
+                  </Button>
+                </>
+              )}
 
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
@@ -375,16 +380,20 @@ export function SoulDetailContent({ data }: SoulDetailContentProps) {
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-48 bg-surface border-border">
-                  <DropdownMenuItem asChild className="gap-2 cursor-pointer">
-                    <Link
-                      href={ROUTES.uploadFork(getSoulHandle(soul, owner), soul.slug)}
-                      className="flex items-center gap-2 cursor-pointer"
-                    >
-                      <GitFork className="w-4 h-4" aria-hidden />
-                      <span>Fork and remix</span>
-                    </Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
+                  {!catalogueReadOnly && (
+                    <>
+                      <DropdownMenuItem asChild className="gap-2 cursor-pointer">
+                        <Link
+                          href={ROUTES.uploadFork(getSoulHandle(soul, owner), soul.slug)}
+                          className="flex items-center gap-2 cursor-pointer"
+                        >
+                          <GitFork className="w-4 h-4" aria-hidden />
+                          <span>Fork and remix</span>
+                        </Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator />
+                    </>
+                  )}{' '}
                   <ShareMenuItems title={soul.name} text={soul.tagline} shareUrl={shareUrl} />
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -544,23 +553,26 @@ export function SoulDetailContent({ data }: SoulDetailContentProps) {
           </section>
         )}
 
-        {/* Showcases */}
-        <SoulShowcases
-          soulId={soulId}
-          soulSlug={soul.slug}
-          ownerHandle={soul.ownerHandle}
-          soulOwnerId={owner?.id as Id<'users'> | undefined}
-          mode="preview"
-        />
+        {!catalogueReadOnly && (
+          <>
+            {/* Showcases */}
+            <SoulShowcases
+              soulId={soulId}
+              soulSlug={soul.slug}
+              ownerHandle={soul.ownerHandle}
+              soulOwnerId={owner?.id as Id<'users'> | undefined}
+              mode="preview"
+            />
 
-        {/* Comments */}
-        <SoulComments
-          soulId={soulId}
-          soulSlug={soul.slug}
-          ownerHandle={soul.ownerHandle}
-          mode="preview"
-        />
-
+            {/* Comments */}
+            <SoulComments
+              soulId={soulId}
+              soulSlug={soul.slug}
+              ownerHandle={soul.ownerHandle}
+              mode="preview"
+            />
+          </>
+        )}
         {/* Related souls */}
         {relatedSouls.length > 0 && (
           <section className="mb-12">

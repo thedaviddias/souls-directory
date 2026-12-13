@@ -29,6 +29,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { useAuthStatus } from '@/hooks/use-auth-status'
+import { catalogueReadOnly, pausedFeatureForPath } from '@/lib/paused-features'
 import { profilePath, ROUTES } from '@/lib/routes'
 import { cn } from '@/lib/utils'
 
@@ -88,7 +89,9 @@ export function Header() {
   const { me, isLoading, isAuthenticated, signOut } = useAuthStatus()
   const collectionsEnabled = useCollectionsEnabled()
   const navItems = allNavItems.filter(
-    (item) => item.href !== ROUTES.collections || collectionsEnabled
+    (item) =>
+      (!catalogueReadOnly || !pausedFeatureForPath(item.href)) &&
+      (item.href !== ROUTES.collections || collectionsEnabled)
   )
 
   const isHomepage = pathname === '/'
@@ -200,37 +203,52 @@ export function Header() {
             <GithubStars />
 
             {/* Auth Section */}
-            {isLoading ? (
-              <div className="px-3 py-1.5">
-                <Loader2 className="w-4 h-4 animate-spin text-text-secondary" />
-              </div>
-            ) : isAuthenticated && me ? (
-              <>
-                <Button asChild variant="primary" size="sm">
-                  <Link href={ROUTES.upload}>
-                    <Plus className="w-3.5 h-3.5" />
-                    <span className="hidden sm:inline">Submit</span>
-                  </Link>
-                </Button>
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <button
-                      type="button"
-                      className="rounded-full focus:outline-none focus:ring-1 focus:ring-text-secondary"
-                      aria-label="User menu"
-                    >
-                      <UserAvatar user={me} />
-                    </button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="w-56 bg-surface border-border">
-                    {me.handle ? (
-                      <Link
-                        href={profilePath(me.handle)}
-                        className="block focus:outline-none group"
+            {!catalogueReadOnly &&
+              (isLoading ? (
+                <div className="px-3 py-1.5">
+                  <Loader2 className="w-4 h-4 animate-spin text-text-secondary" />
+                </div>
+              ) : isAuthenticated && me ? (
+                <>
+                  <Button asChild variant="primary" size="sm">
+                    <Link href={ROUTES.upload}>
+                      <Plus className="w-3.5 h-3.5" />
+                      <span className="hidden sm:inline">Submit</span>
+                    </Link>
+                  </Button>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <button
+                        type="button"
+                        className="rounded-full focus:outline-none focus:ring-1 focus:ring-text-secondary"
+                        aria-label="User menu"
                       >
-                        <DropdownMenuLabel className="font-normal cursor-pointer hover:bg-border/50 rounded-sm transition-colors">
+                        <UserAvatar user={me} />
+                      </button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-56 bg-surface border-border">
+                      {me.handle ? (
+                        <Link
+                          href={profilePath(me.handle)}
+                          className="block focus:outline-none group"
+                        >
+                          <DropdownMenuLabel className="font-normal cursor-pointer hover:bg-border/50 rounded-sm transition-colors">
+                            <div className="flex flex-col space-y-1">
+                              <p className="text-sm font-medium leading-none text-text group-hover:underline">
+                                {me.displayName || me.handle}
+                              </p>
+                              {me.email && (
+                                <p className="text-xs leading-none text-text-secondary">
+                                  {me.email}
+                                </p>
+                              )}
+                            </div>
+                          </DropdownMenuLabel>
+                        </Link>
+                      ) : (
+                        <DropdownMenuLabel className="font-normal">
                           <div className="flex flex-col space-y-1">
-                            <p className="text-sm font-medium leading-none text-text group-hover:underline">
+                            <p className="text-sm font-medium leading-none text-text">
                               {me.displayName || me.handle}
                             </p>
                             {me.email && (
@@ -238,72 +256,60 @@ export function Header() {
                             )}
                           </div>
                         </DropdownMenuLabel>
-                      </Link>
-                    ) : (
-                      <DropdownMenuLabel className="font-normal">
-                        <div className="flex flex-col space-y-1">
-                          <p className="text-sm font-medium leading-none text-text">
-                            {me.displayName || me.handle}
-                          </p>
-                          {me.email && (
-                            <p className="text-xs leading-none text-text-secondary">{me.email}</p>
-                          )}
-                        </div>
-                      </DropdownMenuLabel>
-                    )}
-                    <DropdownMenuSeparator className="bg-border" />
-                    <DropdownMenuItem asChild>
-                      <Link
-                        href={ROUTES.create}
-                        className="cursor-pointer text-text-secondary hover:text-text"
+                      )}
+                      <DropdownMenuSeparator className="bg-border" />
+                      <DropdownMenuItem asChild>
+                        <Link
+                          href={ROUTES.create}
+                          className="cursor-pointer text-text-secondary hover:text-text"
+                        >
+                          <Sparkles className="mr-2 h-4 w-4" />
+                          Generate
+                        </Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem asChild>
+                        <Link
+                          href={ROUTES.upload}
+                          className="cursor-pointer text-text-secondary hover:text-text"
+                        >
+                          <Plus className="mr-2 h-4 w-4" />
+                          Submit
+                        </Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem asChild>
+                        <Link
+                          href={ROUTES.dashboard}
+                          className="cursor-pointer text-text-secondary hover:text-text"
+                        >
+                          <LayoutDashboard className="mr-2 h-4 w-4" />
+                          Dashboard
+                        </Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem asChild>
+                        <Link
+                          href={ROUTES.settings}
+                          className="cursor-pointer text-text-secondary hover:text-text"
+                        >
+                          <Settings className="mr-2 h-4 w-4" />
+                          Settings
+                        </Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator className="bg-border" />
+                      <DropdownMenuItem
+                        onClick={handleSignOut}
+                        className="cursor-pointer text-error focus:text-error"
                       >
-                        <Sparkles className="mr-2 h-4 w-4" />
-                        Generate
-                      </Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem asChild>
-                      <Link
-                        href={ROUTES.upload}
-                        className="cursor-pointer text-text-secondary hover:text-text"
-                      >
-                        <Plus className="mr-2 h-4 w-4" />
-                        Submit
-                      </Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem asChild>
-                      <Link
-                        href={ROUTES.dashboard}
-                        className="cursor-pointer text-text-secondary hover:text-text"
-                      >
-                        <LayoutDashboard className="mr-2 h-4 w-4" />
-                        Dashboard
-                      </Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem asChild>
-                      <Link
-                        href={ROUTES.settings}
-                        className="cursor-pointer text-text-secondary hover:text-text"
-                      >
-                        <Settings className="mr-2 h-4 w-4" />
-                        Settings
-                      </Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator className="bg-border" />
-                    <DropdownMenuItem
-                      onClick={handleSignOut}
-                      className="cursor-pointer text-error focus:text-error"
-                    >
-                      <LogOut className="mr-2 h-4 w-4" />
-                      Sign out
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </>
-            ) : (
-              <Button asChild variant="primary" size="sm">
-                <Link href={ROUTES.login}>Sign Up</Link>
-              </Button>
-            )}
+                        <LogOut className="mr-2 h-4 w-4" />
+                        Sign out
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </>
+              ) : (
+                <Button asChild variant="primary" size="sm">
+                  <Link href={ROUTES.login}>Sign Up</Link>
+                </Button>
+              ))}
           </div>
         </div>
       </header>

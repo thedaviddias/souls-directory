@@ -10,6 +10,7 @@ import { Breadcrumb } from '@/components/layout/breadcrumb'
 import { PageContainer } from '@/components/layout/page-container'
 import { BreadcrumbSchema } from '@/components/seo/json-ld'
 import { Button } from '@/components/ui/button'
+import { catalogueReadOnly } from '@/lib/paused-features'
 import { ROUTES } from '@/lib/routes'
 import { createMetadata, SITE_CONFIG } from '@/lib/seo'
 
@@ -120,13 +121,16 @@ export default function GettingStartedPage() {
                 <h2 className="text-lg font-medium text-text mt-2 mb-3">Customize (optional)</h2>
                 <p className="text-sm text-text-secondary leading-relaxed mb-4">
                   Edit the SOUL.md file in your workspace to tweak tone, instructions, or
-                  constraints. You can also publish your own soul or remix an existing one from the
-                  directory.
+                  constraints.
+                  {!catalogueReadOnly &&
+                    ' You can also publish your own soul or remix an existing one from the directory.'}
                 </p>
                 <div className="flex flex-wrap gap-3">
-                  <Button asChild variant="secondary" size="sm">
-                    <Link href={ROUTES.upload}>Submit your own soul</Link>
-                  </Button>
+                  {!catalogueReadOnly && (
+                    <Button asChild variant="secondary" size="sm">
+                      <Link href={ROUTES.upload}>Submit your own soul</Link>
+                    </Button>
+                  )}
                   <Button asChild variant="primary" size="sm">
                     <Link href={ROUTES.souls}>Browse souls</Link>
                   </Button>
