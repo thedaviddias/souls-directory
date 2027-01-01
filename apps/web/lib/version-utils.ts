@@ -5,16 +5,17 @@
 export type VersionBump = 'major' | 'minor' | 'patch'
 
 /**
- * Bump a semver version string
+ * Bump the selected numeric component of a semver version string,
+ * dropping prerelease and build metadata.
  * @param currentVersion - Current version string (e.g., "1.2.3")
  * @param bumpType - Type of version bump
  * @returns New version string
  */
 export function bumpVersion(currentVersion: string, bumpType: VersionBump): string {
-  const parts = currentVersion.split('.').map(Number)
-  if (parts.length !== 3 || parts.some((n) => Number.isNaN(n))) {
+  if (!isValidSemver(currentVersion)) {
     return '1.0.1' // Fallback for invalid versions
   }
+  const parts = currentVersion.split(/[+-]/, 1)[0].split('.').map(Number)
   const [major, minor, patch] = parts
   switch (bumpType) {
     case 'major':

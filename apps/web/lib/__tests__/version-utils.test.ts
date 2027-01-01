@@ -18,6 +18,36 @@ describe('version-utils', () => {
       expect(bumpVersion('2.0.0', 'major')).toBe('3.0.0')
     })
 
+    it('bumps the numeric release components of versions with build metadata', () => {
+      const current = '2.4.6+build.7'
+      expect(isValidSemver(current)).toBe(true)
+      expect(getAllBumpedVersions(current)).toEqual({
+        patch: '2.4.7',
+        minor: '2.5.0',
+        major: '3.0.0',
+      })
+    })
+
+    it('bumps the numeric release components of prereleases', () => {
+      const current = '2.4.6-beta.1'
+      expect(isValidSemver(current)).toBe(true)
+      expect(getAllBumpedVersions(current)).toEqual({
+        patch: '2.4.7',
+        minor: '2.5.0',
+        major: '3.0.0',
+      })
+    })
+
+    it('drops both suffixes when bumping a valid prerelease with build metadata', () => {
+      const current = '2.4.6-beta.1+build.7'
+      expect(isValidSemver(current)).toBe(true)
+      expect(getAllBumpedVersions(current)).toEqual({
+        patch: '2.4.7',
+        minor: '2.5.0',
+        major: '3.0.0',
+      })
+    })
+
     it('returns 1.0.1 for invalid version (wrong part count)', () => {
       expect(bumpVersion('1.2', 'patch')).toBe('1.0.1')
       expect(bumpVersion('1', 'patch')).toBe('1.0.1')

@@ -6,6 +6,7 @@
  */
 
 import { ConvexError, v } from 'convex/values'
+import { bumpVersion, isValidSemver } from '../lib/version-utils'
 import { mutation, query } from './_generated/server'
 import { getAuthenticatedUser, getCurrentUser } from './lib/access'
 import { sanitizeSoulContent } from './lib/sanitizeSoulContent'
@@ -73,28 +74,6 @@ export const isUpvoted = query({
     return !!upvote
   },
 })
-
-// Helper to bump semver version
-function bumpVersion(currentVersion: string, bumpType: 'major' | 'minor' | 'patch'): string {
-  const parts = currentVersion.split('.').map(Number)
-  if (parts.length !== 3 || parts.some((n) => Number.isNaN(n))) {
-    return '1.0.1'
-  }
-  const [major, minor, patch] = parts
-  switch (bumpType) {
-    case 'major':
-      return `${major + 1}.0.0`
-    case 'minor':
-      return `${major}.${minor + 1}.0`
-    case 'patch':
-      return `${major}.${minor}.${patch + 1}`
-  }
-}
-
-// Validate semver format
-function isValidSemver(version: string): boolean {
-  return /^\d+\.\d+\.\d+(-[a-zA-Z0-9.]+)?(\+[a-zA-Z0-9.]+)?$/.test(version)
-}
 
 // List all versions of a soul
 export const listVersions = query({
